@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="mn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Номын Сан ба Уншсан Тэмдэглэл | Динамик Портал</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neonPink: '#FF2A85',
+                        neonCyan: '#00F0FF',
+                        neonYellow: '#FFE600',
+                        neonPurple: '#9D00FF',
+                        deepBg: '#09090B',
+                        cardBg: '#18181B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Өндөр контраст ба динамик эффектууд */
+        .neo-shadow {
+            box-shadow: 6px 6px 0px 0px rgba(0, 240, 255, 1);
+            transition: all 0.2s ease;
+        }
+        .neo-shadow:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px 0px rgba(255, 42, 133, 1);
+        }
+        .neo-shadow-yellow {
+            box-shadow: 6px 6px 0px 0px rgba(255, 230, 0, 1);
+        }
+        .high-contrast-mode {
+            filter: contrast(1.25) saturate(1.2);
+        }
+        /* Динамик табын шилжилт */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-deepBg text-white font-sans antialiased selection:bg-neonPink selection:text-white transition-all duration-300" id="mainBody">
+
+    <!-- Мэдэгдлийн хайрцаг (alert-ийн оронд) -->
+    <div id="toastBox" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-neonYellow text-black font-bold px-6 py-4 rounded-xl border-4 border-black shadow-2xl flex items-center gap-3">
+            <i class="fa-solid fa-bolt text-xl"></i>
+            <span id="toastMessage">Амжилттай!</span>
+        </div>
+    </div>
+
+    <!-- Дээд цэс (Navigation Bar) -->
+    <header class="sticky top-0 z-40 bg-deepBg/90 backdrop-blur-md border-b-4 border-neonCyan">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Лого -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('intro')">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-neonPink to-neonPurple flex items-center justify-center border-2 border-white neo-shadow">
+                        <i class="fa-solid fa-book-open text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                            НОМЫН <span class="text-neonCyan">САН+</span>
+                        </h1>
+                        <p class="text-xs text-neonYellow font-semibold">Уншсан тэмдэглэл & Судалгаа</p>
+                    </div>
+                </div>
+
+                <!-- Цэсний товчлуурууд (Desktop) -->
+                <nav class="hidden md:flex items-center gap-2">
+                    <button onclick="switchTab('intro')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm hover:bg-neonCyan hover:text-black transition active-nav bg-neonCyan text-black" data-tab="intro">
+                        <i class="fa-solid fa-house mr-1"></i> Танилцуулга
+                    </button>
+                    <button onclick="switchTab('notes')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm hover:bg-neonPink hover:text-white transition" data-tab="notes">
+                        <i class="fa-solid fa-pen-nib mr-1"></i> Тэмдэглэл
+                    </button>
+                    <button onclick="switchTab('youtube')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-600 hover:text-white transition" data-tab="youtube">
+                        <i class="fa-brands fa-youtube mr-1"></i> YouTube
+                    </button>
+                    <button onclick="switchTab('survey')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm hover:bg-neonYellow hover:text-black transition" data-tab="survey">
+                        <i class="fa-solid fa-square-poll-vertical mr-1"></i> Судалгаа
+                    </button>
+                    <button onclick="switchTab('guide')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm hover:bg-neonPurple hover:text-white transition" data-tab="guide">
+                        <i class="fa-solid fa-compass mr-1"></i> Заавар
+                    </button>
+                    <button onclick="switchTab('settings')" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm border-2 border-white hover:bg-white hover:text-black transition" data-tab="settings">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </nav>
+
+                <!-- Гар утасны цэс товч -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="p-3 rounded-lg border-2 border-neonCyan text-neonCyan">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Гар утасны цэс -->
+        <div id="mobileMenu" class="hidden md:hidden bg-cardBg border-b-4 border-neonPink px-4 py-3 space-y-2">
+            <button onclick="switchTab('intro'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-neonCyan hover:text-black">🏠 Сайтын танилцуулга</button>
+            <button onclick="switchTab('notes'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-neonPink hover:text-white">✍️ Уншсан тэмдэглэл</button>
+            <button onclick="switchTab('youtube'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-red-600 hover:text-white">📺 YouTube холболт</button>
+            <button onclick="switchTab('survey'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-neonYellow hover:text-black">📊 Богино судалгаа</button>
+            <button onclick="switchTab('guide'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-neonPurple hover:text-white">🧭 Заавар хэсэг</button>
+            <button onclick="switchTab('settings'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg font-bold bg-zinc-800 hover:bg-white hover:text-black">⚙️ Тохиргоо</button>
+        </div>
+    </header>
+
+    <!-- Үндсэн агуулга -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+
+        <!-- 1. САЙТНЫ ТАНИЛЦУУЛГА ХЭСЭГ -->
+        <section id="intro" class="tab-content active space-y-8">
+            <div class="bg-gradient-to-r from-neonPurple via-neonPink to-orange-500 p-1 rounded-3xl neo-shadow-yellow">
+                <div class="bg-deepBg rounded-[22px] p-8 sm:p-12 text-center sm:text-left flex flex-col lg:flex-row items-center gap-8">
+                    <div class="flex-1 space-y-6">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-neonYellow text-black font-black text-sm uppercase tracking-wider">
+                            ✨ Динамик Номын Сангийн Систем
+                        </span>
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
+                            Уншсан номоо <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonCyan to-neonYellow">амьдруулж,</span> мэдлэгээ цэгцэл!
+                        </h2>
+                        <p class="text-lg text-zinc-300 leading-relaxed max-w-2xl">
+                            Энэхүү вэбсайт нь номын сангийн бүртгэл, уншсан номын тэмдэглэл хөтлөх, YouTube-ийн номын тойм видеонуудтай шууд холбогдох, мөн өөрийн унших дадлаа богино судалгаагаар үнэлэх боломжийг нэг дор олгодог өндөр контрасттай дижитал платформ юм.
+                        </p>
+                        <div class="flex flex-wrap gap-4 justify-center sm:justify-start pt-2">
+                            <button onclick="switchTab('notes')" class="px-8 py-4 rounded-xl bg-neonCyan text-black font-black text-lg border-2 border-white neo-shadow hover:bg-white transition">
+                                <i class="fa-solid fa-plus mr-2"></i> Тэмдэглэл бичих
+                            </button>
+                            <button onclick="switchTab('youtube')" class="px-8 py-4 rounded-xl bg-red-600 text-white font-black text-lg border-2 border-white hover:bg-red-500 transition">
+                                <i class="fa-brands fa-youtube mr-2"></i> Видео үзэх
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Статистик карт -->
+                    <div class="w-full lg:w-96 grid grid-cols-2 gap-4">
+                        <div class="bg-cardBg border-4 border-neonCyan p-5 rounded-2xl text-center">
+                            <div class="text-4xl font-black text-neonCyan" id="statTotalNotes">0</div>
+                            <div class="text-sm font-bold text-zinc-300 mt-1">Нийт тэмдэглэл</div>
+                        </div>
+                        <div class="bg-cardBg border-4 border-neonPink p-5 rounded-2xl text-center">
+                            <div class="text-4xl font-black text-neonPink" id="statTotalVideos">3</div>
+                            <div class="text-sm font-bold text-zinc-300 mt-1">YouTube тойм</div>
+                        </div>
+                        <div class="bg-cardBg border-4 border-neonYellow p-5 rounded-2xl text-center col-span-2">
+                            <div class="text-2xl font-black text-neonYellow">100% Динамик</div>
+                            <div class="text-sm font-bold text-zinc-300 mt-1">Бүх өгөгдөл таны хөтөч дээр хадгалагдана</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сайтын давуу талууд -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-cardBg p-6 rounded-2xl border-4 border-neonCyan neo-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-neonCyan text-black flex items-center justify-center text-2xl font-bold mb-4">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2">Өндөр контрасттай дизайн</h3>
+                    <p class="text-zinc-300 text-sm">Нүд ядраахгүй, тод өнгө болон хар дэвсгэрийн хослол нь мэдээллийг хурдан, ойлгомжтой уншихад тусална.</p>
+                </div>
+                <div class="bg-cardBg p-6 rounded-2xl border-4 border-neonPink neo-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-neonPink text-white flex items-center justify-center text-2xl font-bold mb-4">
+                        <i class="fa-brands fa-youtube"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2">YouTube шууд холболт</h3>
+                    <p class="text-zinc-300 text-sm">Номын тойм, зохиолчийн ярилцлагуудыг YouTube-ээс шууд линкээр нь оруулж, сайт дээрээсээ гаралгүй үзнэ.</p>
+                </div>
+                <div class="bg-cardBg p-6 rounded-2xl border-4 border-neonYellow neo-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-neonYellow text-black flex items-center justify-center text-2xl font-bold mb-4">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2">Богино судалгаа ба Заавар</h3>
+                    <p class="text-zinc-300 text-sm">Унших дадлаа тодорхойлох богино судалгаанд оролцож, тэмдэглэл хөтлөх шилдэг аргуудаас суралцаарай.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. УНШСАН ТЭМДЭГЛЭЛ ХЭСЭГ -->
+        <section id="notes" class="tab-content space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b-4 border-neonPink pb-4">
+                <div>
+                    <h2 class="text-3xl font-black text-neonPink">✍️ Уншсан номын тэмдэглэл</h2>
+                    <p class="text-zinc-300">Шинэ номын тэмдэглэл нэмэх, хайх болон устгах боломжтой.</p>
+                </div>
+                <input type="text" id="searchNote" onkeyup="renderNotes()" placeholder="🔍 Номын нэрээр хайх..." class="w-full sm:w-72 px-4 py-3 rounded-xl bg-cardBg border-2 border-neonCyan text-white focus:outline-none focus:ring-4 focus:ring-neonCyan/30">
+            </div>
+
+            <!-- Тэмдэглэл нэмэх форм -->
+            <div class="bg-cardBg p-6 rounded-2xl border-4 border-white neo-shadow">
+                <h3 class="text-xl font-black mb-4 text-neonYellow">Шинэ тэмдэглэл нэмэх</h3>
+                <form id="noteForm" onsubmit="addNote(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="bookTitle" required placeholder="Номын нэр (ж: Атом зуршил)" class="px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-neonCyan text-white outline-none">
+                    <input type="text" id="bookAuthor" required placeholder="Зохиолч (ж: Жэймс Клир)" class="px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-neonCyan text-white outline-none">
+                    <select id="bookCategory" class="px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-neonCyan text-white outline-none">
+                        <option value="Хувь хүний хөгжил">🌟 Хувь хүний хөгжил</option>
+                        <option value="Уран зохиол">📚 Уран зохиол</option>
+                        <option value="Шинжлэх ухаан">🔬 Шинжлэх ухаан</option>
+                        <option value="Түүх, намтар">🏛️ Түүх, намтар</option>
+                        <option value="Бизнес, санхүү">💼 Бизнес, санхүү</option>
+                    </select>
+                    <select id="bookRating" class="px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-neonCyan text-white outline-none">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5 Маш сайн)</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5 Сайн)</option>
+                        <option value="3">⭐⭐⭐ (3/5 Дундаж)</option>
+                    </select>
+                    <textarea id="bookSummary" required rows="3" placeholder="Гол санаа, таалагдсан ишлэл эсвэл өөрийн дүгнэлтийг бичнэ үү..." class="md:col-span-2 px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-neonPink text-white outline-none"></textarea>
+                    <button type="submit" class="md:col-span-2 py-4 rounded-xl bg-neonPink text-white font-black text-lg border-2 border-white hover:bg-pink-600 transition cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-2"></i> Тэмдэглэл хадгалах
+                    </button>
+                </form>
+            </div>
+
+            <!-- Тэмдэглэлүүдийн жагсаалт -->
+            <div id="notesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JavaScript-ээр автоматаар дүүрнэ -->
+            </div>
+        </section>
+
+        <!-- 3. YOUTUBE ХОЛБОЛТ ХЭСЭГ -->
+        <section id="youtube" class="tab-content space-y-6">
+            <div class="border-b-4 border-red-600 pb-4">
+                <h2 class="text-3xl font-black text-red-500"><i class="fa-brands fa-youtube mr-2"></i> YouTube Номын Тойм ба Холболт</h2>
+                <p class="text-zinc-300">YouTube-ийн дурын бичлэгийн линкийг хуулж оруулаад эндээс шууд үзээрэй.</p>
+            </div>
+
+            <!-- Динамик YouTube линк нэмэгч -->
+            <div class="bg-cardBg p-6 rounded-2xl border-4 border-red-600">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="ytUrlInput" placeholder="YouTube линкээ энд тавина уу (ж: https://www.youtube.com/watch?v=...)" class="flex-1 px-4 py-3 rounded-xl bg-deepBg border-2 border-zinc-600 focus:border-red-500 text-white outline-none">
+                    <button onclick="loadCustomYouTube()" class="px-6 py-3 rounded-xl bg-red-600 text-white font-black hover:bg-red-500 transition border-2 border-white">
+                        <i class="fa-solid fa-play mr-2"></i> Шууд тоглуулах
+                    </button>
+                </div>
+            </div>
+
+            <!-- Тоглуулж буй видео (Player) -->
+            <div class="bg-black rounded-2xl overflow-hidden border-4 border-neonCyan shadow-2xl">
+                <div class="aspect-video w-full">
+                    <iframe id="ytPlayer" class="w-full h-full" src="https://www.youtube.com/embed/5qap5aO4i9A" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Санал болгох видеонууд -->
+            <h3 class="text-xl font-black text-neonYellow">Сонгосон номын тойм болон унших хөгжимүүд:</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button onclick="changeVideo('jfKfPfyJRdk')" class="p-4 rounded-xl bg-cardBg border-2 border-zinc-700 hover:border-red-500 text-left transition">
+                    <div class="font-bold text-neonCyan"><i class="fa-solid fa-headphones mr-2"></i>Lofi Girl - Ном унших хөгжим</div>
+                    <div class="text-xs text-zinc-400 mt-1">Төвлөрөл сайжруулах тайван ая</div>
+                </button>
+                <button onclick="changeVideo('4xDzrJKXOOY')" class="p-4 rounded-xl bg-cardBg border-2 border-zinc-700 hover:border-red-500 text-left transition">
+                    <div class="font-bold text-neonPink"><i class="fa-solid fa-radio mr-2"></i>Synthwave - Шөнийн уншлага</div>
+                    <div class="text-xs text-zinc-400 mt-1">Өндөр эрч хүчтэй уншлагын уур амьсгал</div>
+                </button>
+                <button onclick="changeVideo('DWcJFNfaw9c')" class="p-4 rounded-xl bg-cardBg border-2 border-zinc-700 hover:border-red-500 text-left transition">
+                    <div class="font-bold text-neonYellow"><i class="fa-solid fa-cloud-rain mr-2"></i>Борооны чимээ & Номын сан</div>
+                    <div class="text-xs text-zinc-400 mt-1">Амар амгалан орчин бүрдүүлэх</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. БОГИНО СУДАЛГАА ХЭСЭГ -->
+        <section id="survey" class="tab-content space-y-6">
+            <div class="border-b-4 border-neonYellow pb-4">
+                <h2 class="text-3xl font-black text-neonYellow">📊 Унших дадлын богино судалгаа</h2>
+                <p class="text-zinc-300">Энэхүү 3 асуулттай судалгаанд хариулж өөрийн уншигчийн хэв маягаа тодорхойлоорой.</p>
+            </div>
+
+            <div class="bg-cardBg p-6 sm:p-8 rounded-2xl border-4 border-neonYellow space-y-6">
+                <form id="surveyForm" onsubmit="submitSurvey(event)" class="space-y-6">
+                    <!-- Асуулт 1 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-bold text-white">1. Та долоо хоногт дунджаар хэдэн цаг ном уншдаг вэ?</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonCyan">
+                                <input type="radio" name="q1" value="low" required class="w-5 h-5 accent-neonCyan">
+                                <span>1-2 цаг</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonCyan">
+                                <input type="radio" name="q1" value="mid" class="w-5 h-5 accent-neonCyan">
+                                <span>3-6 цаг</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonCyan">
+                                <input type="radio" name="q1" value="high" class="w-5 h-5 accent-neonCyan">
+                                <span>7+ цаг (Идэвхтэй)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Асуулт 2 -->
+                    <div class="space-y-3">
+                        <label class="block text-lg font-bold text-white">2. Танд аль хэлбэрээр ном унших нь илүү таалагддаг вэ?</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonPink">
+                                <input type="radio" name="q2" value="paper" required class="w-5 h-5 accent-neonPink">
+                                <span>📖 Цаасан ном</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonPink">
+                                <input type="radio" name="q2" value="ebook" class="w-5 h-5 accent-neonPink">
+                                <span>📱 Цахим ном (E-book)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-deepBg border-2 border-zinc-700 cursor-pointer hover:border-neonPink">
+                                <input type="radio" name="q2" value="audio" class="w-5 h-5 accent-neonPink">
+                                <span>🎧 Аудио ном</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-neonYellow text-black font-black text-lg border-2 border-white neo-shadow hover:bg-yellow-300 transition">
+                        Судалгааны дүн харах
+                    </button>
+                </form>
+
+                <!-- Судалгааны хариу -->
+                <div id="surveyResult" class="hidden p-6 rounded-xl bg-deepBg border-4 border-neonCyan mt-6">
+                    <h3 class="text-2xl font-black text-neonCyan mb-2" id="resultTitle"></h3>
+                    <p class="text-zinc-200" id="resultDesc"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ЗААВАР ХЭСЭГ -->
+        <section id="guide" class="tab-content space-y-6">
+            <div class="border-b-4 border-neonPurple pb-4">
+                <h2 class="text-3xl font-black text-neonPurple">🧭 Ашиглах заавар & Зөвлөмж</h2>
+                <p class="text-zinc-300">Сайтыг хэрхэн үр дүнтэй ашиглах вэ?</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-cardBg p-6 rounded-2xl border-l-8 border-neonCyan space-y-3">
+                    <h3 class="text-xl font-black text-neonCyan">Алхам 1: Тэмдэглэл хөтлөх</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        <b>"Тэмдэглэл"</b> цэс рүү орж уншсан номынхоо нэр, зохиолч, ангилал болон үнэлгээг оруулна. Хамгийн гол нь номноос ойлгосон <b>3 гол санаа</b> болон таалагдсан ишлэлээ бичиж хадгалаарай.
+                    </p>
+                </div>
+                <div class="bg-cardBg p-6 rounded-2xl border-l-8 border-red-500 space-y-3">
+                    <h3 class="text-xl font-black text-red-500">Алхам 2: YouTube холболт</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        YouTube дээрээс номын тойм эсвэл унших үедээ сонсох хөгжим хайгаад, хөтчийн дээд хэсэгт байх линкийг нь хуулж <b>"YouTube"</b> хэсэгт тавиад шууд тоглуулах боломжтой.
+                    </p>
+                </div>
+                <div class="bg-cardBg p-6 rounded-2xl border-l-8 border-neonYellow space-y-3">
+                    <h3 class="text-xl font-black text-neonYellow">Алхам 3: Богино судалгаа</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        <b>"Судалгаа"</b> хэсэгт байрлах асуултуудад хариулснаар систем танд тохирсон унших аргын зөвлөгөөг автоматаар гаргаж өгөх болно.
+                    </p>
+                </div>
+                <div class="bg-cardBg p-6 rounded-2xl border-l-8 border-neonPink space-y-3">
+                    <h3 class="text-xl font-black text-neonPink">Алхам 4: Харагдах байдлын тохиргоо</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        Нүдэнд эвтэйхэн байх үүднээс <b>"Тохиргоо"</b> цэснээс үсгийн хэмжээг томруулах эсвэл хэт өндөр контраст горимыг асааж, унтраах боломжтой.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ТОХИРГОО ХЭСЭГ -->
+        <section id="settings" class="tab-content space-y-6">
+            <div class="border-b-4 border-white pb-4">
+                <h2 class="text-3xl font-black text-white">⚙️ Системийн тохиргоо</h2>
+                <p class="text-zinc-300">Өөрт тохирсон харагдах байдал болон өгөгдлөө удирдаарай.</p>
+            </div>
+
+            <div class="bg-cardBg p-6 rounded-2xl border-4 border-zinc-700 space-y-6">
+                <!-- Контраст горим -->
+                <div class="flex items-center justify-between border-b border-zinc-700 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold">Хэт өндөр контраст (Ultra Contrast)</h3>
+                        <p class="text-sm text-zinc-400">Өнгө болон тод байдлыг улам нэмэгдүүлнэ.</p>
+                    </div>
+                    <button id="contrastToggle" onclick="toggleContrast()" class="px-6 py-2 rounded-full bg-zinc-700 font-bold border-2 border-white transition">
+                        УНТРААЛТТАЙ
+                    </button>
+                </div>
+
+                <!-- Үсгийн хэмжээ -->
+                <div class="flex items-center justify-between border-b border-zinc-700 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold">Үсгийн хэмжээ</h3>
+                        <p class="text-sm text-zinc-400">Уншихад хялбар болгож фонтын хэмжээг өөрчилнө.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setFontSize('14px')" class="px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-500 font-bold">Жижиг</button>
+                        <button onclick="setFontSize('16px')" class="px-4 py-2 rounded-lg bg-neonCyan text-black font-bold">Хэвийн</button>
+                        <button onclick="setFontSize('18px')" class="px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-500 font-bold">Том</button>
+                    </div>
+                </div>
+
+                <!-- Өгөгдөл цэвэрлэх -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-red-400">Бүх тэмдэглэлийг устгах</h3>
+                        <p class="text-sm text-zinc-400">Хөтөч дээр хадгалагдсан тэмдэглэлүүдийг бүрэн цэвэрлэнэ.</p>
+                    </div>
+                    <button onclick="clearAllNotes()" class="px-6 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-500 border-2 border-white transition">
+                        Цэвэрлэх
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Хөл хэсэг (Footer) -->
+    <footer class="bg-cardBg border-t-4 border-neonPink py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-black text-lg text-white">НОМЫН <span class="text-neonCyan">САН+</span></p>
+            <p class="text-sm text-zinc-400">Өнгөлөг, өндөр контрасттай уншсан тэмдэглэл ба судалгааны динамик портал.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Логик -->
+    <script>
+        // Анхны жишээ тэмдэглэлүүд
+        const defaultNotes = [
+            {
+                id: 1,
+                title: "Атом зуршил",
+                author: "Жэймс Клир",
+                category: "Хувь хүний хөгжил",
+                rating: "5",
+                summary: "Өдөр бүр ердөө 1% сайжрахад жилийн дараа 37 дахин өсөлт гарна. Жижиг зуршлууд том үр дүнд хүргэдэг."
+            },
+            {
+                id: 2,
+                title: "Бяцхан хунтайж",
+                author: "Антуан де Сент-Экзюпери",
+                category: "Уран зохиол",
+                rating: "5",
+                summary: "Хамгийн чухал зүйл нүдэнд үзэгддэггүй, зөвхөн зүрх сэтгэлээрээ л харж чадна."
+            }
+        ];
+
+        // Тэмдэглэлүүдийг localStorage-ээс ачаалах
+        let notes = JSON.parse(localStorage.getItem('libraryNotes')) || defaultNotes;
+
+        // Хуудас ачаалагдахад ажиллах
+        window.onload = function() {
+            renderNotes();
+            updateStats();
+        };
+
+        // Мэдэгдэл харуулах функц (alert-ийн оронд)
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Таб солих функц
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-neonCyan', 'text-black');
+                if(btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('bg-neonCyan', 'text-black');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Гар утасны цэс нээх/хаах
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        // Шинэ тэмдэглэл нэмэх
+        function addNote(e) {
+            e.preventDefault();
+            const newNote = {
+                id: Date.now(),
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                category: document.getElementById('bookCategory').value,
+                rating: document.getElementById('bookRating').value,
+                summary: document.getElementById('bookSummary').value
+            };
+            notes.unshift(newNote);
+            saveNotes();
+            renderNotes();
+            updateStats();
+            document.getElementById('noteForm').reset();
+            showToast("Тэмдэглэл амжилттай хадгалагдлаа!");
+        }
+
+        // Тэмдэглэл устгах
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveNotes();
+            renderNotes();
+            updateStats();
+            showToast("Тэмдэглэл устгагдлаа.");
+        }
+
+        // Бүх тэмдэглэл цэвэрлэх
+        function clearAllNotes() {
+            notes = [];
+            saveNotes();
+            renderNotes();
+            updateStats();
+            showToast("Бүх тэмдэглэл цэвэрлэгдлээ.");
+        }
+
+        // Хадгалах
+        function saveNotes() {
+            localStorage.setItem('libraryNotes', JSON.stringify(notes));
+        }
+
+        // Тэмдэглэлүүдийг дэлгэцэнд харуулах
+        function renderNotes() {
+            const list = document.getElementById('notesList');
+            const query = document.getElementById('searchNote').value.toLowerCase();
+            list.innerHTML = '';
+
+            const filtered = notes.filter(n => n.title.toLowerCase().includes(query) || n.author.toLowerCase().includes(query));
+
+            if(filtered.length === 0) {
+                list.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-400 font-bold text-lg">Одоогоор тэмдэглэл алга байна. Дээрх формоор нэмнэ үү!</div>`;
+                return;
+            }
+
+            filtered.forEach(note => {
+                const stars = '⭐'.repeat(parseInt(note.rating));
+                const card = document.createElement('div');
+                card.className = "bg-cardBg p-6 rounded-2xl border-4 border-neonCyan neo-shadow flex flex-col justify-between gap-4";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-xs font-black px-3 py-1 rounded-full bg-neonYellow text-black">${note.category}</span>
+                            <button onclick="deleteNote(${note.id})" class="text-zinc-400 hover:text-red-500 transition" title="Устгах">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        <h4 class="text-2xl font-black text-white mt-3">${note.title}</h4>
+                        <p class="text-sm font-bold text-neonPink">${note.author}</p>
+                        <div class="my-2 text-sm">${stars}</div>
+                        <p class="text-zinc-300 text-sm leading-relaxed mt-3">${note.summary}</p>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // Статистик шинэчлэх
+        function updateStats() {
+            document.getElementById('statTotalNotes').innerText = notes.length;
+        }
+
+        // YouTube видео солих
+        function changeVideo(videoId) {
+            document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${videoId}`;
+            showToast("Видео солигдлоо!");
+        }
+
+        // Хэрэглэгчийн оруулсан YouTube линкийг таниж тоглуулах
+        function loadCustomYouTube() {
+            const url = document.getElementById('ytUrlInput').value.trim();
+            if(!url) {
+                showToast("Та YouTube линк оруулна уу!");
+                return;
+            }
+            let videoId = "";
+            if(url.includes("v=")) {
+                videoId = url.split("v=")[1].substring(0, 11);
+            } else if(url.includes("youtu.be/")) {
+                videoId = url.split("youtu.be/")[1].substring(0, 11);
+            }
+
+            if(videoId) {
+                changeVideo(videoId);
+                document.getElementById('ytUrlInput').value = "";
+            } else {
+                showToast("YouTube линк буруу байна!");
+            }
+        }
+
+        // Судалгааны дүн гаргах
+        function submitSurvey(e) {
+            e.preventDefault();
+            const q1 = document.querySelector('input[name="q1"]:checked').value;
+            const resultBox = document.getElementById('surveyResult');
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDesc');
+
+            resultBox.classList.remove('hidden');
+
+            if(q1 === 'high') {
+                title.innerText = "🏆 Та бол ЖИНХЭНЭ НОМ УНШИГЧ!";
+                desc.innerText = "Долоо хоногт 7+ цаг уншдаг нь гайхалтай. Уншсан ном бүрдээ дэлгэрэнгүй тэмдэглэл хөтөлж, бусадтай хуваалцаарай.";
+            } else if(q1 === 'mid') {
+                title.innerText = "🚀 Та бол ИДЭВХТЭЙ ХӨГЖИГЧ!";
+                desc.innerText = "Таны унших дадал маш сайн байна. YouTube-ийн төвлөрөх хөгжмийг ашиглаад өдөрт 15 минут нэмж уншаад үзээрэй.";
+            } else {
+                title.innerText = "🌱 Та бол ШИНЭЭР ЭХЛЭГЧ!";
+                desc.innerText = "Эхлэл бол хамгийн чухал. Өдөрт ердөө 10 хуудас унших зорилт тавьж, энэхүү сайтад жижиг тэмдэглэлээ бичиж хэвшээрэй.";
+            }
+            showToast("Судалгааны дүн бэлэн боллоо!");
+        }
+
+        // Тохиргоо: Өндөр контраст асаах/унтраах
+        let isUltraContrast = false;
+        function toggleContrast() {
+            isUltraContrast = !isUltraContrast;
+            const body = document.getElementById('mainBody');
+            const btn = document.getElementById('contrastToggle');
+            if(isUltraContrast) {
+                body.classList.add('high-contrast-mode');
+                btn.innerText = "АСААЛТТАЙ";
+                btn.classList.add('bg-neonYellow', 'text-black');
+                btn.classList.remove('bg-zinc-700');
+                showToast("Өндөр контраст горим аслаа!");
+            } else {
+                body.classList.remove('high-contrast-mode');
+                btn.innerText = "УНТРААЛТТАЙ";
+                btn.classList.remove('bg-neonYellow', 'text-black');
+                btn.classList.add('bg-zinc-700');
+                showToast("Энгийн горимд шилжлээ.");
+            }
+        }
+
+        // Тохиргоо: Үсгийн хэмжээ солих
+        function setFontSize(size) {
+            document.documentElement.style.fontSize = size;
+            showToast(`Үсгийн хэмжээ: ${size}`);
+        }
+    </script>
+</body>
+</html>
